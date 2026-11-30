@@ -1,50 +1,84 @@
-from fastapi import FastAPI, HTTPException
-from models import StudentIn
+from fastapi import FastAPI, Depends, HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from database import get_db
+from db_models import Student
+from models import StudentIn, StudentOut
 
 app = FastAPI()
-
-students = [
-    {"id": 1, "name": "Ali", "grades": [70, 85, 90]},
-    {"id": 2, "name": "Aysel", "grades": [90, 95, 88]},
-    {"id": 3, "name": "Murad", "grades": [60, 75, 80]},
-    {"id": 4, "name": "Leyla", "grades": []},
-]
 
 @app.get("/health")
 def health():
     return {"status": "ok"}
 
-@app.get("/students")
-@app.get("/students")
-def list_students(min_grade: int = 0):
-    result = []
+@app.get("/students", response_model=list[StudentOut])
+def list_students(db: Session = Depends(get_db)):
+    students = db.scalars(select(Student)).all()
 
-    for student in students:
-        if student["grades"]:
-            average = sum(student["grades"]) / len(student["grades"])
+    return students
 
-            if average >= min_grade:
-                result.append(student)
+@app.get("/students/{student_id}", response_model=StudentOut)
+def get_student(
+    student_id: int,
+    db: Session = Depends(get_db)
+):
+    student = db.get(Student, student_id)
 
-    return result
+    if student is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Student not found"
+        )
 
-@app.get("/students/{student_id}")
-def get_student(student_id: int):
-    for student in students:
-        if student["id"] == student_id:
-            return student
+    return student
 
-    raise HTTPException(status_code=404, detail="Student not found")
+@app.post("/students", response_model=StudentOut, status_code=201)
+def create_student(
+    student: StudentIn,
+    db: Session = Depends(get_db)
+):
+    obj = Student(name=student.name)
 
-@app.post("/students", status_code=201)
-def create_student(student: StudentIn):
-    new_id = max((s["id"] for s in students), default=0) + 1
+    db.add(obj)
+    db.commit()
+    db.refresh(obj)
 
-    new_student = {
-        "id": new_id,
-        **student.model_dump()
-    }
+    return obj
 
-    students.append(new_student)
+@app.put("/students/{student_id}", response_model=StudentOut)
+def update_student(
+    student_id: int,
+    student: StudentIn,
+    db: Session = Depends(get_db)
+):
+    obj = db.get(Student, student_id)
 
-    return new_student
+    if obj is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Student not found"
+        )
+
+    obj.name = student.name
+
+    db.commit()
+    db.refresh(obj)
+
+    return obj
+
+@app.delete("/students/{student_id}", status_code=204)
+def delete_student(
+    student_id: int,
+    db: Session = Depends(get_db)
+):
+    obj = db.get(Student, student_id)
+
+    if obj is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Student not found"
+        )
+
+    db.delete(obj)
+    db.commit()

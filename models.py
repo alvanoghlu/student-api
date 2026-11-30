@@ -1,17 +1,18 @@
 
 from typing import Annotated
 
-from pydantic import BaseModel, Field, ValidationError
-
-
-class GradeIn(BaseModel):
-    subject: str
-    value: int = Field(ge=0, le=100)
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class StudentIn(BaseModel):
     name: str = Field(min_length=2)
-    grades: list[GradeIn]
+
+
+class StudentOut(BaseModel):
+    id: int
+    name: str
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 if __name__ == "__main__":
