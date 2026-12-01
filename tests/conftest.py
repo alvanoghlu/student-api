@@ -16,9 +16,7 @@ if not TEST_DATABASE_URL:
 
 test_engine = create_engine(TEST_DATABASE_URL)
 
-TestingSessionLocal = sessionmaker(
-    bind=test_engine
-)
+TestingSessionLocal = sessionmaker(bind=test_engine)
 
 
 def override_get_db():

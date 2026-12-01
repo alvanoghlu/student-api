@@ -1,18 +1,12 @@
 def test_create_student(client):
-    response = client.post(
-        "/students",
-        json={"name": "Nigar"}
-    )
+    response = client.post("/students", json={"name": "Nigar"})
 
     assert response.status_code == 201
     assert "id" in response.json()
 
 
 def test_get_student(client):
-    create_response = client.post(
-        "/students",
-        json={"name": "Nigar"}
-    )
+    create_response = client.post("/students", json={"name": "Nigar"})
 
     student_id = create_response.json()["id"]
 
@@ -29,19 +23,13 @@ def test_student_not_found(client):
 
 
 def test_create_student_invalid_name(client):
-    response = client.post(
-        "/students",
-        json={"name": "A"}
-    )
+    response = client.post("/students", json={"name": "A"})
 
     assert response.status_code == 422
 
 
 def test_delete_student(client):
-    create_response = client.post(
-        "/students",
-        json={"name": "Nigar"}
-    )
+    create_response = client.post("/students", json={"name": "Nigar"})
 
     student_id = create_response.json()["id"]
 
