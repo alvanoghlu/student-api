@@ -1,7 +1,6 @@
 from database import SessionLocal
 from db_models import Student
 
-
 with SessionLocal() as db:
     new_student = Student(name="Rashad")
 

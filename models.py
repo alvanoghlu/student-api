@@ -1,6 +1,3 @@
-
-from typing import Annotated
-
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -13,51 +10,3 @@ class StudentOut(BaseModel):
     name: str
 
     model_config = ConfigDict(from_attributes=True)
-
-
-if __name__ == "__main__":
-    test_cases = [
-        {
-            "name": "Ali",
-            "grades": [
-                {"subject": "Python", "value": 85},
-                {"subject": "SQL", "value": 90}
-            ]
-        },
-        {
-            "name": "A",
-            "grades": [{"subject": "Python", "value": 85}]
-        },
-        {
-            "name": "Ali",
-            "grades": [{"subject": "Python", "value": "x"}]
-        },
-        {
-            "name": "Ali",
-            "grades": [{"subject": "Python", "value": 150}]
-        },
-        {
-            "name": "Ali",
-            "grades": "70"
-        },
-        {
-            "grades": [{"subject": "Python", "value": 85}]
-        },
-        {
-            "name": "Ali",
-            "grades": [
-                {"subject": "Python", "value": "70"},
-                {"subject": "SQL", "value": "85"}
-            ]
-        }
-    ]
-
-    for data in test_cases:
-        try:
-            student = StudentIn(**data)
-            print("Valid:", student.model_dump())
-
-        except ValidationError as e:
-            print("Invalid:", e.errors())
-
-        print("-" * 50)
