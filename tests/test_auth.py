@@ -1,3 +1,9 @@
+import time
+from datetime import timedelta
+
+from security import create_access_token
+
+
 def test_register_user(client):
     response = client.post(
         "/register",
@@ -73,6 +79,22 @@ def test_students_with_tampered_token(auth_client):
     response = auth_client.get(
         "/students",
         headers={"Authorization": f"Bearer {tampered_token}"},
+    )
+
+    assert response.status_code == 401
+
+
+def test_expired_token(auth_client):
+    token = create_access_token(
+        data={"sub": "student-test@example.com"},
+        expires_delta=timedelta(seconds=1),
+    )
+
+    time.sleep(2)
+
+    response = auth_client.get(
+        "/students",
+        headers={"Authorization": f"Bearer {token}"},
     )
 
     assert response.status_code == 401
