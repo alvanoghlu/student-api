@@ -48,3 +48,31 @@ def test_register_short_password(client):
     )
 
     assert response.status_code == 422
+
+
+def test_students_without_token(client):
+    response = client.get("/students")
+
+    assert response.status_code == 401
+
+
+def test_students_with_valid_token(auth_client):
+    response = auth_client.get("/students")
+
+    assert response.status_code == 200
+
+
+def test_students_with_tampered_token(auth_client):
+    token = auth_client.headers["Authorization"].split(" ")[1]
+
+    parts = token.split(".")
+    parts[1] = "A" + parts[1][1:]
+
+    tampered_token = ".".join(parts)
+
+    response = auth_client.get(
+        "/students",
+        headers={"Authorization": f"Bearer {tampered_token}"},
+    )
+
+    assert response.status_code == 401
