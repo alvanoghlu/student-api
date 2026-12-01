@@ -20,3 +20,11 @@ class Grade(Base):
     student_id: Mapped[int] = mapped_column(ForeignKey("students.id"))
     subject: Mapped[str]
     grade: Mapped[int]
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(unique=True)
+    hashed_password: Mapped[str]

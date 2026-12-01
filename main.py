@@ -3,8 +3,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from database import get_db
-from db_models import Student
-from models import StudentIn, StudentOut
+from db_models import Student, User
+from models import StudentIn, StudentOut, UserIn, UserOut
+from security import hash_password
 
 app = FastAPI()
 
@@ -66,3 +67,24 @@ def delete_student(student_id: int, db: Session = Depends(get_db)):
 
     db.delete(obj)
     db.commit()
+
+
+@app.post("/register", response_model=UserOut, status_code=201)
+def register_user(user: UserIn, db: Session = Depends(get_db)):
+    existing_user = db.scalar(select(User).where(User.email == user.email))
+
+    if existing_user:
+        raise HTTPException(status_code=409, detail="Email already registered")
+
+    hashed_password = hash_password(user.password)
+
+    new_user = User(
+        email=user.email,
+        hashed_password=hashed_password,
+    )
+
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+
+    return new_user
