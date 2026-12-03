@@ -2,22 +2,29 @@ from datetime import timedelta
 
 import jwt
 from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from config import settings
 from database import get_db
 from db_models import Student, User
 from models import StudentIn, StudentOut, UserIn, UserOut
 from security import (
     ALGORITHM,
-    SECRET_KEY,
     create_access_token,
     hash_password,
     verify_password,
 )
 
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.allowed_origins,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
@@ -35,7 +42,7 @@ def get_current_user(
     try:
         payload = jwt.decode(
             token,
-            SECRET_KEY,
+            settings.secret_key,
             algorithms=[ALGORITHM],
         )
 
@@ -171,7 +178,7 @@ def login_user(
 
     access_token = create_access_token(
         data={"sub": user.email},
-        expires_delta=timedelta(minutes=30),
+        expires_delta=timedelta(minutes=settings.access_token_expire_minutes),
     )
 
     return {

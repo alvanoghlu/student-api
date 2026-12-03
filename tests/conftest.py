@@ -1,20 +1,11 @@
-import os
-
-from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+from config import settings
 from database import get_db
 from db_models import Base
 
-load_dotenv()
-
-TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
-
-if not TEST_DATABASE_URL:
-    raise ValueError("TEST_DATABASE_URL is not set")
-
-test_engine = create_engine(TEST_DATABASE_URL)
+test_engine = create_engine(settings.test_database_url)
 
 TestingSessionLocal = sessionmaker(bind=test_engine)
 

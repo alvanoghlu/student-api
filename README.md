@@ -2,6 +2,18 @@
 
 A RESTful API for managing students, built with FastAPI, SQLAlchemy, and PostgreSQL.
 
+## Features
+
+- Student CRUD operations
+- User registration and authentication
+- Password hashing
+- JWT-based authentication
+- Protected API endpoints
+- Environment-based configuration using Pydantic Settings
+- CORS middleware
+- Automated tests with Pytest
+- Code quality checks with Ruff
+
 ## API Documentation
 
 Interactive API documentation is available through Swagger UI.
@@ -19,11 +31,11 @@ cd student-api
 
 ### 2. Create and activate a virtual environment
 
-```bash
-py -m venv .venv
+```powershell
+py -3.13 -m venv .venv
 ```
 
-Windows PowerShell:
+Activate the environment:
 
 ```powershell
 .venv\Scripts\Activate.ps1
@@ -31,27 +43,38 @@ Windows PowerShell:
 
 ### 3. Install dependencies
 
-```bash
-py -m pip install -r requirements.txt
+```powershell
+python -m pip install -r requirements.txt
 ```
 
 ### 4. Configure environment variables
 
-Create a `.env` file in the project root:
+Create your local `.env` file from the example:
 
-```env
-DATABASE_URL=postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:5432/school
-TEST_DATABASE_URL=postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:5432/school_test
+```powershell
+copy .env.example .env
 ```
 
-Replace `YOUR_PASSWORD` with your PostgreSQL password.
+Open `.env` and configure the following variables:
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | PostgreSQL database connection URL |
+| `TEST_DATABASE_URL` | PostgreSQL test database connection URL |
+| `SECRET_KEY` | Secret key used to sign JWT access tokens |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | JWT access token expiration time in minutes |
+| `ALLOWED_ORIGINS` | Frontend origins allowed by CORS |
+
+Replace all placeholder values with your own configuration.
 
 Make sure both PostgreSQL databases exist before running the application and tests.
 
+**Security:** Never commit your `.env` file or expose your secret key. The `.env.example` file contains placeholders only.
+
 ## Run the Application
 
-```bash
-py -m uvicorn main:app --reload
+```powershell
+python -m uvicorn main:app --reload
 ```
 
 API base URL:
@@ -62,37 +85,73 @@ Swagger UI:
 
 `http://127.0.0.1:8000/docs`
 
+## Authentication
+
+The API uses JWT Bearer authentication.
+
+Available authentication endpoints:
+
+| Method | Path | Description | Status Codes |
+|---|---|---|---|
+| POST | `/register` | Register a new user | 201, 409, 422 |
+| POST | `/login` | Authenticate and obtain an access token | 200, 401 |
+
+Protected endpoints require a valid JWT access token in the Authorization header.
+
+```http
+Authorization: Bearer <access_token>
+```
+
 ## Endpoints
 
 | Method | Path | Description | Status Codes |
 |---|---|---|---|
 | GET | `/health` | Check API health | 200 |
-| GET | `/students` | Retrieve all students | 200 |
-| GET | `/students/{student_id}` | Retrieve a student by ID | 200, 404 |
-| POST | `/students` | Create a new student | 201, 422 |
-| PUT | `/students/{student_id}` | Update a student | 200, 404, 422 |
-| DELETE | `/students/{student_id}` | Delete a student | 204, 404 |
+| GET | `/students` | Retrieve all students | 200, 401 |
+| GET | `/students/{student_id}` | Retrieve a student by ID | 200, 401, 404 |
+| POST | `/students` | Create a new student | 201, 401, 422 |
+| PUT | `/students/{student_id}` | Update a student | 200, 401, 404, 422 |
+| DELETE | `/students/{student_id}` | Delete a student | 204, 401, 404 |
 
 ## Tests
 
 The project uses Pytest and FastAPI TestClient.
 
-Tests run against a separate PostgreSQL test database to protect production data.
+Tests run against a separate PostgreSQL test database to protect the main database.
 
 Run all tests:
 
-```bash
-py -m pytest -v
+```powershell
+python -m pytest -v
 ```
 
 Check code quality:
 
-```bash
-py -m ruff check .
+```powershell
+python -m ruff check .
+```
+
+Check code formatting:
+
+```powershell
+python -m ruff format --check .
 ```
 
 Format code:
 
-```bash
-py -m ruff format .
+```powershell
+python -m ruff format .
 ```
+
+## Technologies
+
+- Python 3.13
+- FastAPI
+- SQLAlchemy
+- PostgreSQL
+- Pydantic
+- Pydantic Settings
+- PyJWT
+- pwdlib
+- Pytest
+- Ruff

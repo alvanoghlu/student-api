@@ -1,16 +1,9 @@
-import os
 from datetime import UTC, datetime, timedelta
 
 import jwt
-from dotenv import load_dotenv
 from pwdlib import PasswordHash
 
-load_dotenv()
-
-SECRET_KEY = os.getenv("SECRET_KEY")
-
-if not SECRET_KEY:
-    raise ValueError("SECRET_KEY is not set")
+from config import settings
 
 ALGORITHM = "HS256"
 
@@ -33,7 +26,7 @@ def create_access_token(data: dict, expires_delta: timedelta) -> str:
 
     encoded_jwt = jwt.encode(
         to_encode,
-        SECRET_KEY,
+        settings.secret_key,
         algorithm=ALGORITHM,
     )
 
