@@ -2,5 +2,5 @@
 __pycache__/
 *.pyc
 .env
+.env.docker
 .pytest_cache/
-.env
