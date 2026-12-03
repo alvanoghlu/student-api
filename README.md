@@ -1,5 +1,7 @@
 # Student API
 
+![CI](https://github.com/alvanoghlu/student-api/actions/workflows/ci.yml/badge.svg)
+
 A RESTful API for managing students, built with FastAPI, SQLAlchemy, and PostgreSQL.
 
 ## Features
@@ -13,6 +15,9 @@ A RESTful API for managing students, built with FastAPI, SQLAlchemy, and Postgre
 - CORS middleware
 - Automated tests with Pytest
 - Code quality checks with Ruff
+- Docker containerization
+- Multi-container setup with Docker Compose
+- Automated CI pipeline with GitHub Actions
 
 ## API Documentation
 
@@ -85,6 +90,32 @@ Swagger UI:
 
 `http://127.0.0.1:8000/docs`
 
+## Run with Docker Compose
+
+Make sure Docker Desktop is running.
+
+Start the API and PostgreSQL containers:
+
+```powershell
+docker compose --env-file .env.docker up --build
+```
+
+API base URL:
+
+`http://localhost:8000`
+
+Swagger UI:
+
+`http://localhost:8000/docs`
+
+Stop the containers:
+
+```powershell
+docker compose --env-file .env.docker down
+```
+
+The PostgreSQL database uses a named volume to persist data between container restarts.
+
 ## Authentication
 
 The API uses JWT Bearer authentication.
@@ -143,6 +174,20 @@ Format code:
 python -m ruff format .
 ```
 
+## Continuous Integration (CI)
+
+GitHub Actions automatically runs the CI workflow on every push and pull request.
+
+The workflow:
+
+- Sets up a Python environment
+- Starts a PostgreSQL service container
+- Installs project dependencies
+- Runs automated tests with Pytest
+- Checks code quality with Ruff
+
+The CI status badge at the top of this README displays the latest workflow status.
+
 ## Technologies
 
 - Python 3.13
@@ -155,3 +200,6 @@ python -m ruff format .
 - pwdlib
 - Pytest
 - Ruff
+- Docker
+- Docker Compose
+- GitHub Actions
