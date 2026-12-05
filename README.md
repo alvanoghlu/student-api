@@ -1,3 +1,4 @@
+
 # Student API
 
 ![CI](https://github.com/alvanoghlu/student-api/actions/workflows/ci.yml/badge.svg)
@@ -8,7 +9,7 @@ A RESTful API for managing students, built with FastAPI, SQLAlchemy, and Postgre
 
 - Student CRUD operations
 - User registration and authentication
-- Password hashing
+- Password hashing with Argon2
 - JWT-based authentication
 - Protected API endpoints
 - Environment-based configuration using Pydantic Settings
@@ -17,7 +18,24 @@ A RESTful API for managing students, built with FastAPI, SQLAlchemy, and Postgre
 - Code quality checks with Ruff
 - Docker containerization
 - Multi-container setup with Docker Compose
+- PostgreSQL data persistence using Docker volumes
 - Automated CI pipeline with GitHub Actions
+
+## Tech Stack
+
+- Python 3.13
+- FastAPI
+- SQLAlchemy
+- PostgreSQL
+- Pydantic
+- Pydantic Settings
+- PyJWT
+- pwdlib
+- Pytest
+- Ruff
+- Docker
+- Docker Compose
+- GitHub Actions
 
 ## API Documentation
 
@@ -92,7 +110,7 @@ Swagger UI:
 
 ## Run with Docker Compose
 
-Make sure Docker Desktop is running.
+Make sure Docker Desktop is running and `.env.docker` is configured with the required environment variables.
 
 Start the API and PostgreSQL containers:
 
@@ -114,18 +132,26 @@ Stop the containers:
 docker compose --env-file .env.docker down
 ```
 
-The PostgreSQL database uses a named volume to persist data between container restarts.
+The PostgreSQL database uses a named Docker volume to persist data between container restarts.
+
+To remove containers and the database volume:
+
+```powershell
+docker compose --env-file .env.docker down -v
+```
+
+**Warning:** The `-v` option deletes the persisted database volume and its data.
 
 ## Authentication
 
 The API uses JWT Bearer authentication.
 
-Available authentication endpoints:
+Authentication endpoints:
 
-| Method | Path | Description | Status Codes |
+| Method | Path | Auth | Description |
 |---|---|---|---|
-| POST | `/register` | Register a new user | 201, 409, 422 |
-| POST | `/login` | Authenticate and obtain an access token | 200, 401 |
+| POST | `/register` | No | Register a new user |
+| POST | `/login` | No | Authenticate and obtain a JWT access token |
 
 Protected endpoints require a valid JWT access token in the Authorization header.
 
@@ -133,16 +159,53 @@ Protected endpoints require a valid JWT access token in the Authorization header
 Authorization: Bearer <access_token>
 ```
 
-## Endpoints
+## API Endpoints
 
-| Method | Path | Description | Status Codes |
+| Method | Path | Auth | Description |
 |---|---|---|---|
-| GET | `/health` | Check API health | 200 |
-| GET | `/students` | Retrieve all students | 200, 401 |
-| GET | `/students/{student_id}` | Retrieve a student by ID | 200, 401, 404 |
-| POST | `/students` | Create a new student | 201, 401, 422 |
-| PUT | `/students/{student_id}` | Update a student | 200, 401, 404, 422 |
-| DELETE | `/students/{student_id}` | Delete a student | 204, 401, 404 |
+| GET | `/health` | No | Check API health |
+| POST | `/register` | No | Register a new user |
+| POST | `/login` | No | Authenticate and obtain a JWT token |
+| GET | `/students` | Yes | Retrieve all students |
+| GET | `/students/{student_id}` | Yes | Retrieve a student by ID |
+| POST | `/students` | Yes | Create a new student |
+| PUT | `/students/{student_id}` | Yes | Update a student |
+| DELETE | `/students/{student_id}` | Yes | Delete a student |
+
+## Architecture
+
+### System Architecture
+
+```mermaid
+flowchart TD
+    A[Client] --> B[FastAPI Application]
+    B --> C[Authentication Dependency]
+    C --> D[JWT Token Validation]
+    B --> E[SQLAlchemy ORM]
+    E --> F[(PostgreSQL Database)]
+```
+
+### Authentication Flow
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant API as FastAPI
+    participant Auth as Auth Dependency
+    participant DB as PostgreSQL
+
+    C->>API: POST /login
+    API->>DB: Find user
+    DB-->>API: User data
+    API-->>C: JWT Access Token
+
+    C->>API: GET /students + Bearer Token
+    API->>Auth: Validate JWT
+    Auth-->>API: Authenticated user
+    API->>DB: Query students
+    DB-->>API: Student records
+    API-->>C: 200 OK + JSON
+```
 
 ## Tests
 
@@ -187,19 +250,3 @@ The workflow:
 - Checks code quality with Ruff
 
 The CI status badge at the top of this README displays the latest workflow status.
-
-## Technologies
-
-- Python 3.13
-- FastAPI
-- SQLAlchemy
-- PostgreSQL
-- Pydantic
-- Pydantic Settings
-- PyJWT
-- pwdlib
-- Pytest
-- Ruff
-- Docker
-- Docker Compose
-- GitHub Actions
